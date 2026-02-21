@@ -115,7 +115,7 @@ def main(argv: list[str] = None) -> int:
         all_extracted.extend(extract_urls(fp))
 
     # Check all unique URLs
-    results = check_urls(all_extracted, timeout=int(args.timeout))
+    results = check_urls(all_extracted, timeout=args.timeout)
 
     # Count unique URLs for summary
     unique_urls = set(eu.url for eu in all_extracted)

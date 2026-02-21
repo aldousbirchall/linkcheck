@@ -9,7 +9,15 @@ _USER_AGENT = "linkcheck/1.0"
 _MAX_REDIRECTS = 5
 
 
-def check_url(url: str, timeout: int = 10) -> CheckResult:
+def _make_session() -> requests.Session:
+    """Create a configured requests session."""
+    session = requests.Session()
+    session.max_redirects = _MAX_REDIRECTS
+    session.headers["User-Agent"] = _USER_AGENT
+    return session
+
+
+def check_url(url: str, timeout: float = 10) -> CheckResult:
     """Check a single URL by sending an HTTP HEAD request.
 
     Falls back to GET if HEAD returns 405.
@@ -23,25 +31,21 @@ def check_url(url: str, timeout: int = 10) -> CheckResult:
         CheckResult with is_broken=False if the final status is < 400,
         is_broken=True otherwise or on connection error.
     """
-    headers = {"User-Agent": _USER_AGENT}
+    session = _make_session()
 
     try:
-        response = requests.head(
+        response = session.head(
             url,
-            headers=headers,
             allow_redirects=True,
             timeout=timeout,
-            max_redirects=_MAX_REDIRECTS,
         )
 
         # Fall back to GET if HEAD returns 405 Method Not Allowed
         if response.status_code == 405:
-            response = requests.get(
+            response = session.get(
                 url,
-                headers=headers,
                 allow_redirects=True,
                 timeout=timeout,
-                max_redirects=_MAX_REDIRECTS,
             )
 
         is_broken = response.status_code >= 400
@@ -100,7 +104,7 @@ def check_url(url: str, timeout: int = 10) -> CheckResult:
 
 
 def check_urls(
-    urls: list[ExtractedURL], timeout: int = 10
+    urls: list[ExtractedURL], timeout: float = 10
 ) -> dict[str, CheckResult]:
     """Check a list of URLs, deduplicating by URL string.
 
