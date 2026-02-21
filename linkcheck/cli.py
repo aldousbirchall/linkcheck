@@ -7,6 +7,10 @@ import math
 import os
 import sys
 
+from linkcheck.checker import check_urls
+from linkcheck.reporter import format_results, format_summary
+from linkcheck.scanner import extract_urls
+
 
 def _build_parser() -> argparse.ArgumentParser:
     """Build the argument parser."""
@@ -101,9 +105,32 @@ def main(argv: list[str] = None) -> int:
 
     try:
         _validate_timeout(args.timeout)
-        resolve_files(args.files)  # noqa: F841 - used in TASK-005
+        file_paths = resolve_files(args.files)
     except SystemExit:
         return 2
 
-    # Full pipeline wiring will be added in TASK-005
-    raise NotImplementedError
+    # Extract URLs from all files
+    all_extracted = []
+    for fp in file_paths:
+        all_extracted.extend(extract_urls(fp))
+
+    # Check all unique URLs
+    results = check_urls(all_extracted, timeout=int(args.timeout))
+
+    # Count unique URLs for summary
+    unique_urls = set(eu.url for eu in all_extracted)
+    total_urls = len(unique_urls)
+    total_files = len(file_paths)
+    broken_count = sum(1 for url in unique_urls if results[url].is_broken)
+
+    # Format and print results
+    output_lines = format_results(
+        file_paths, all_extracted, results, verbose=args.verbose
+    )
+    for line in output_lines:
+        print(line)
+
+    # Summary is always last
+    print(format_summary(total_urls, total_files, broken_count))
+
+    return 1 if broken_count > 0 else 0
