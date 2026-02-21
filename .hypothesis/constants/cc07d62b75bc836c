@@ -1,4 +1,0 @@
-# file: /Users/aldousbirchall/Documents/AI Projects/projects/softwarefactory/builds/linkcheck/linkcheck/scanner.py
-# hypothesis_version: 6.141.1
-
-['https?://[^\\s\\)\\]>]+', 'r']
