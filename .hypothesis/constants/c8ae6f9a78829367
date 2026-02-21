@@ -1,0 +1,4 @@
+# file: /Users/aldousbirchall/Documents/AI Projects/projects/softwarefactory/builds/linkcheck/linkcheck/cli.py
+# hypothesis_version: 6.141.1
+
+['*', '*?[', '--timeout', '--verbose', 'FILE_OR_PATTERN', 'files', 'linkcheck', 'store_true']

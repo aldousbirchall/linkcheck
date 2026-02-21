@@ -1,0 +1,4 @@
+# file: /Users/aldousbirchall/Documents/AI Projects/projects/softwarefactory/builds/linkcheck/linkcheck/checker.py
+# hypothesis_version: 6.141.1
+
+[400, 405, 'Connection Error', 'Invalid URL', 'SSL Error', 'Timeout', 'Too Many Redirects', 'User-Agent', 'linkcheck/1.0']

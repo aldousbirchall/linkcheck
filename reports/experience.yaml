@@ -1,0 +1,62 @@
+project: linkcheck
+date: 2026-02-21
+outcome: success
+factory_version: "0.2.0"
+
+specifications:
+  requirements_count: 12
+  requirements_ambiguous: []
+  technology_chosen:
+    language: python
+    framework: none
+    test_framework: pytest
+    build_tool: make
+  spec_iterations: 1
+
+implementation:
+  tasks_total: 7
+  tasks_completed: 7
+  verify_iterations: 1
+  test_side_fixes: 1
+  failure_modes:
+    - mode: "requests.head()/get() do not accept max_redirects kwarg"
+      requirement: REQ-009
+      resolution: "Use requests.Session with session.max_redirects = 5"
+      category: implementation
+    - mode: "float timeout truncated to int via int() cast"
+      requirement: REQ-007
+      resolution: "Remove int() cast, accept float timeout throughout"
+      category: implementation
+    - mode: "holdout test mocks targeted module-level functions not session methods"
+      requirement: null
+      resolution: "Updated conftest mock_http fixture to patch _make_session"
+      category: test_harness
+
+testing:
+  holdout_tests_generated: 86
+  tests_passed_first_run: 86
+  tests_passed_final: 86
+  coverage_gaps: []
+  property_based_tests: 8
+  test_harness_bugs: 1
+
+review:
+  critical_issues: 1
+  major_issues: 1
+  minor_issues: 4
+  categories: [correctness, quality, security]
+  verdict: REJECT
+
+lessons:
+  - what: "design spec specified max_redirects as a requests kwarg, which is invalid"
+    why: "design agent assumed requests convenience functions accept max_redirects; they don't"
+    action: "add anti-pattern or pattern noting that max_redirects is a Session attribute in requests library"
+  - what: "holdout tests all passed despite critical runtime bug"
+    why: "tests mock at function level, bypassing real call signatures; mock accepts any kwargs"
+    action: "consider adding at least one integration test that uses responses library or httpbin for real-ish HTTP testing"
+  - what: "review agent caught bugs that 86 holdout tests missed"
+    why: "mock-based tests can't catch API signature errors"
+    action: "review agent is essential for correctness; not redundant with verification"
+  - what: "first-iteration pass on all 86 holdout tests"
+    why: "design spec was high quality, dev agent followed it faithfully"
+    action: "invest in spec quality continues to pay off"
